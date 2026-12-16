@@ -52,7 +52,10 @@ There is no supported `make ipa`/`ldid` fakesigning workflow in this repository.
 Fakesigning alone does not provide the provisioning or app-group entitlements
 required for installation on an ordinary non-jailbroken device. App and embedded
 extension identifiers, entitlements and signing must agree with the installation
-method. No prebuilt IPA or sideloading support is promised.
+method. If a valid App Group container is unavailable, the app stores roots in
+its own Application Support directory so it can still launch; File Provider
+integration is unavailable in that mode. This fallback does not share data with
+the File Provider extension. No prebuilt IPA or sideloading support is promised.
 
 ## Meson libraries
 

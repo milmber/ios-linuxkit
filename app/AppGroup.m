@@ -101,6 +101,22 @@ NSArray<NSString *> *CurrentAppGroups(void) {
     return AppEntitlements()[@"com.apple.security.application-groups"];
 }
 
+NSURL *AppGroupContainerURL(void) {
+    NSArray<NSString *> *appGroups = CurrentAppGroups();
+    if (![appGroups isKindOfClass:NSArray.class])
+        return nil;
+
+    NSFileManager *manager = NSFileManager.defaultManager;
+    for (id appGroup in appGroups) {
+        if (![appGroup isKindOfClass:NSString.class] || [appGroup length] == 0)
+            continue;
+        NSURL *container = [manager containerURLForSecurityApplicationGroupIdentifier:appGroup];
+        if (container != nil)
+            return container;
+    }
+    return nil;
+}
+
 NSURL *ContainerURL(void) {
 #if ISH_AOT_BOOTSTRAP
     // This isolated target has no file-provider extension or shared container.
@@ -108,7 +124,16 @@ NSURL *ContainerURL(void) {
                                                         inDomains:NSUserDomainMask].firstObject;
     return [support URLByAppendingPathComponent:@"LinuxKitAOTBootstrap" isDirectory:YES];
 #else
-    NSString *appGroup = CurrentAppGroups()[0];
-    return [NSFileManager.defaultManager containerURLForSecurityApplicationGroupIdentifier:appGroup];
+    NSURL *container = AppGroupContainerURL();
+    if (container != nil)
+        return container;
+
+    static dispatch_once_t warningToken;
+    dispatch_once(&warningToken, ^{
+        NSLog(@"App Group container unavailable; using app-local Application Support. File Provider integration is disabled.");
+    });
+    NSURL *support = [NSFileManager.defaultManager URLsForDirectory:NSApplicationSupportDirectory
+                                                        inDomains:NSUserDomainMask].firstObject;
+    return [support URLByAppendingPathComponent:@"LinuxKit" isDirectory:YES];
 #endif
 }
