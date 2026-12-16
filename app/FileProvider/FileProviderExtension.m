@@ -34,7 +34,13 @@
                 *error = [NSError errorWithDomain:NSFileProviderErrorDomain code:NSFileProviderErrorNotAuthenticated userInfo:nil];
                 return NO;
             }
-            NSURL *container = ContainerURL();
+            NSURL *container = AppGroupContainerURL();
+            if (container == nil) {
+                *error = [NSError errorWithDomain:NSFileProviderErrorDomain
+                                             code:NSFileProviderErrorNotAuthenticated
+                                         userInfo:@{NSLocalizedDescriptionKey: @"The shared App Group container is unavailable."}];
+                return NO;
+            }
             NSURL *fs_dir = [[container URLByAppendingPathComponent:@"roots"]
                       URLByAppendingPathComponent:self.domain.identifier];
             _root = [fs_dir URLByAppendingPathComponent:@"data"];

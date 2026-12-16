@@ -78,6 +78,9 @@ static NSString *kDefaultRoot = @"Default Root";
 }
 
 - (void)syncFileProviderDomains {
+    if (AppGroupContainerURL() == nil)
+        return;
+
     if (self.updatingDomains) {
         self.domainsNeedUpdate = YES;
         return;
