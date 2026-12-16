@@ -23,7 +23,10 @@ jobs:
           submodules: recursive
 
       - name: Install build tools
-        run: brew install meson ninja
+        run: |
+          python3 -m venv "$RUNNER_TEMP/build-tools"
+          "$RUNNER_TEMP/build-tools/bin/python" -m pip install meson ninja
+          echo "$RUNNER_TEMP/build-tools/bin" >> "$GITHUB_PATH"
 
       - name: Build app without code signing
         run: |
