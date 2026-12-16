@@ -2,6 +2,12 @@
 
 ![ios-linuxkit icon](docs/icon-256.png)
 
+> **Fork:** This repository is a fork of [rcarmo/ios-linuxkit](https://github.com/rcarmo/ios-linuxkit).
+
+## Changes from the original repository
+
+This fork adds an on-demand GitHub Actions workflow that builds and packages an unsigned iOS IPA on an Intel macOS runner. It also improves launch behavior when a valid App Group container is unavailable: the app uses an app-local Application Support directory for roots, while File Provider integration is disabled in that mode.
+
 `ios-linuxkit` runs an AArch64 Linux userland inside an iOS app and as a command-line process on an AArch64 Linux host. It derives from [iSH](https://ish.app/) and uses iSH's userspace kernel, filesystems and Asbestos threaded-code interpreter.
 
 **Read the announcement: [Announcing ios-linuxkit: Linux on iPad, the Hard Way](https://taoofmac.com/space/blog/2026/05/16/1130).**
