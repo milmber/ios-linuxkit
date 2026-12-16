@@ -13,7 +13,8 @@ concurrency:
 jobs:
   build:
     name: Build unsigned iOS app
-    runs-on: macos-15
+    #runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 90
     steps:
       - name: Check out repository and submodules
