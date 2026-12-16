@@ -12,9 +12,11 @@ concurrency:
 
 jobs:
   linux:
-    name: Linux build and documentation checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    name: AArch64 build and focused tests
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    env:
+      REPORT_DIR: ${{ runner.temp }}/reports
     steps:
       - name: Check out repository and submodules
         uses: actions/checkout@v4
@@ -26,11 +28,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes \
             clang \
+            debootstrap \
             libarchive-dev \
             libsqlite3-dev \
             meson \
             ninja-build \
-            pkg-config
+            pkg-config \
+            unzip
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
@@ -40,3 +44,16 @@ jobs:
 
       - name: Build release and debug variants
         run: CC=clang make build-arm64-linux-all
+
+      - name: Prepare Debian test filesystem
+        run: |
+          mkdir -p "$REPORT_DIR"
+          make debian-arm64-fakefs
+
+      - name: Run focused deterministic regressions
+        run: |
+          CC=clang make \
+            test-arm64-fcvt-vector \
+            test-arm64-proc-mem-seek \
+            test-arm64-lseek-width \
+            test-arm64-load64-fault-pc
