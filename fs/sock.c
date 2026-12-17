@@ -736,6 +736,8 @@ static int copy_unix_name(struct sockaddr_max_ *sockaddr, dword_t buffer_len, dw
 
     fake_addr->family = PF_LOCAL_;
     size_t data_len = buffer_len - offsetof(struct sockaddr_, data);
+    if (data_len > sizeof(fake_addr->data))
+        data_len = sizeof(fake_addr->data);
     size_t name_len = name_len_full;
     if (name_len > data_len)
         name_len = data_len;
