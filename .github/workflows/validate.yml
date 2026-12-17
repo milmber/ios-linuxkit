@@ -1,0 +1,61 @@
+name: Validate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: AArch64 build and focused tests
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes \
+            clang \
+            debootstrap \
+            libarchive-dev \
+            libsqlite3-dev \
+            meson \
+            ninja-build \
+            pkg-config \
+            unzip
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Check documentation
+        run: make check-docs check-docs-style test-docs-style
+
+      - name: Build release and debug variants
+        run: CC=clang make build-arm64-linux-all
+
+      - name: Prepare Debian test filesystem
+        env:
+          REPORT_DIR: ${{ runner.temp }}/reports
+        run: |
+          mkdir -p "$REPORT_DIR"
+          make debian-arm64-fakefs
+
+      - name: Run focused deterministic regressions
+        env:
+          REPORT_DIR: ${{ runner.temp }}/reports
+        run: |
+          CC=clang make \
+            test-arm64-fcvt-vector \
+            test-arm64-proc-mem-seek \
+            test-arm64-lseek-width \
+            test-arm64-load64-fault-pc
