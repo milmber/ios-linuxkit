@@ -460,11 +460,11 @@ dword_t sys_futex(addr_t uaddr, dword_t op, dword_t val, addr_t timeout_or_val2,
             STRACE("futex(FUTEX_WAKE_OP, %#x, %d, %#x, %d, %#x)", uaddr, val, uaddr2, timeout_or_val2, val3);
             return futex_wake_op(uaddr, val, uaddr2, timeout_or_val2, val3);
     }
-    STRACE("futex(%#x, %d, %d, timeout=%#x, %#x, %d) ", uaddr, op, val, timeout_or_val2, uaddr2, val3);
+    STRACE("futex(%#lx, %d, %d, timeout=%#lx, %#lx, %d) ", uaddr, op, val, timeout_or_val2, uaddr2, val3);
     // Loud diagnostic — these should be rare now that CMP_REQUEUE and WAKE_OP are implemented.
     // Returning _EINVAL instead of _ENOSYS lets most userspace libraries fall back to
     // FUTEX_WAKE/WAIT rather than treating it as "kernel too old" and aborting.
-    printk("SYS_FUTEX: unsupported op=%d (cmd=%d) uaddr=%#x val=%d uaddr2=%#x val3=%#x pid=%d comm=%s\n",
+    printk("SYS_FUTEX: unsupported op=%d (cmd=%d) uaddr=%#lx val=%d uaddr2=%#lx val3=%#x pid=%d comm=%s\n",
            op, cmd, uaddr, val, uaddr2, val3, current->pid, current->comm);
     return _EINVAL;
 }
