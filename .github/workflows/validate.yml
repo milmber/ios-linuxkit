@@ -15,8 +15,6 @@ jobs:
     name: AArch64 build and focused tests
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 120
-    env:
-      REPORT_DIR: ${{ runner.temp }}/reports
     steps:
       - name: Check out repository and submodules
         uses: actions/checkout@v4
@@ -46,11 +44,15 @@ jobs:
         run: CC=clang make build-arm64-linux-all
 
       - name: Prepare Debian test filesystem
+        env:
+          REPORT_DIR: ${{ runner.temp }}/reports
         run: |
           mkdir -p "$REPORT_DIR"
           make debian-arm64-fakefs
 
       - name: Run focused deterministic regressions
+        env:
+          REPORT_DIR: ${{ runner.temp }}/reports
         run: |
           CC=clang make \
             test-arm64-fcvt-vector \
