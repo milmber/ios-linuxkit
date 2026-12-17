@@ -91,4 +91,5 @@ jobs:
             LinuxKit-unsigned.ipa \
             --target "$GITHUB_SHA" \
             --title "Release ${{ steps.version.outputs.tag }}" \
+            --notes "**Unsigned IPA:** The associated IPA is unsigned and can only be installed on iOS/iPadOS using a mechanism that supports unsigned IPAs." \
             --generate-notes
